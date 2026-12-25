@@ -5,7 +5,6 @@ import {
   blueprintCallouts,
   heroLocation,
   heroMenuLinks,
-  heroSubtitle,
   heroViewBlueprintLabel,
   storyboardFrames,
 } from "../content"
@@ -22,16 +21,43 @@ export interface HeroSceneProps {
 
 function SplitWord({ text, className = "" }: { text: string; className?: string }) {
   return (
-    <span className={`inline-flex overflow-hidden ${className}`}>
+    <span className={`inline-flex ${className}`}>
       {text.split("").map((char, idx) => (
         <span
           key={`${text}-${idx}`}
-          className="hero-letter inline-block will-change-transform"
+          className="hero-letter inline-block origin-bottom will-change-transform"
         >
           {char === " " ? "\u00A0" : char}
         </span>
       ))}
     </span>
+  )
+}
+
+function LockupRule({ isBlueprint }: { isBlueprint: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex items-center gap-1.5 w-full my-2"
+    >
+      <span
+        className={`flex-1 h-px ${
+          isBlueprint ? "bg-[var(--blueprint-line)]/55" : "bg-[var(--ink)]/75"
+        }`}
+      />
+      <span
+        className={`text-[9px] leading-none ${
+          isBlueprint ? "text-[var(--blueprint-line)]/85" : "text-[var(--gold)]"
+        }`}
+      >
+        ✦
+      </span>
+      <span
+        className={`flex-1 h-px ${
+          isBlueprint ? "bg-[var(--blueprint-line)]/55" : "bg-[var(--ink)]/75"
+        }`}
+      />
+    </div>
   )
 }
 
@@ -45,6 +71,14 @@ export function HeroScene({
 }: HeroSceneProps) {
   const isBlueprint = variant === "blueprint"
 
+  const wordBase = isBlueprint
+    ? "font-editorial uppercase leading-[0.82] blueprint-outline-editorial"
+    : "font-editorial uppercase leading-[0.82] text-[var(--ink)] print-shadow-gold"
+
+  const sublabelBase = isBlueprint
+    ? "hero-sublabel font-sublabel text-[9px] xl:text-[10px] whitespace-nowrap text-[var(--blueprint-line)]/85"
+    : "hero-sublabel font-sublabel text-[9px] xl:text-[10px] whitespace-nowrap text-[var(--ink)]"
+
   return (
     <div
       className={`relative w-full h-[100svh] overflow-hidden select-none ${
@@ -53,67 +87,141 @@ export function HeroScene({
           : "paper-surface text-[var(--ink)]"
       }`}
     >
-      {/* Giant RK SHYAM wordmark behind the mascot (parallax layer 1) */}
-      <div className="hero-depth-name pointer-events-none absolute inset-x-0 top-[14svh] sm:top-[15svh] flex flex-col sm:flex-row items-center justify-center leading-[0.84] tracking-[-0.02em] z-10 px-2">
-        <span
-          className={`hero-word-left font-display uppercase text-[28vw] sm:text-[18vw] lg:text-[17vw] ${
-            isBlueprint ? "blueprint-outline-text" : "text-[var(--ink)]"
-          }`}
-        >
-          <SplitWord text="RK" />
-        </span>
-        <span className="hidden sm:inline-block w-[4vw]" aria-hidden="true" />
-        <span
-          className={`hero-word-right font-display uppercase text-[28vw] sm:text-[18vw] lg:text-[17vw] ${
-            isBlueprint ? "blueprint-outline-text" : "text-[var(--ink)]"
-          }`}
-        >
-          <SplitWord text="SHYAM" />
-        </span>
+      {/* DESKTOP 70s EDITORIAL LOCKUP: RK left of mascot, SHYAM right of mascot, symmetric gap around center */}
+      <div className="hero-depth-name pointer-events-none hidden md:flex items-center justify-center absolute inset-0 z-10 px-6 lg:px-14">
+        <div className="w-full max-w-[1720px] grid grid-cols-[1fr_auto_1fr] items-end gap-x-4 lg:gap-x-6 pb-[8svh]">
+          {/* LEFT: RK lockup (hugs mascot's left side) */}
+          <div className="hero-word-left justify-self-end flex flex-col items-stretch shrink-0">
+            <div className="flex items-center justify-between">
+              <span className={sublabelBase}>Portfolio</span>
+              <span
+                className={`text-[9px] leading-none ${
+                  isBlueprint ? "text-[var(--blueprint-line)]/80" : "text-[var(--gold)]"
+                }`}
+                aria-hidden="true"
+              >
+                •
+              </span>
+            </div>
+            <LockupRule isBlueprint={isBlueprint} />
+            <div className="relative">
+              <span
+                className={`block ${wordBase}`}
+                style={{ fontSize: "clamp(190px, min(58svh, 28vw), 520px)" }}
+              >
+                <SplitWord text="RK" />
+              </span>
+              {isBlueprint && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-3 inset-x-0 flex items-center justify-between text-[8px] font-mono-label text-[var(--blueprint-line)]/65"
+                >
+                  <span>|</span>
+                  <span>Six Caps</span>
+                  <span>|</span>
+                </span>
+              )}
+            </div>
+            <LockupRule isBlueprint={isBlueprint} />
+            <div className="flex items-center justify-between">
+              <span className={sublabelBase}>CSE · 2025–2029</span>
+            </div>
+          </div>
+
+          {/* CENTER SPACER reserved for mascot so no letter is covered */}
+          <div className="w-[21vw] max-w-[330px] min-w-[180px] shrink-0" aria-hidden="true" />
+
+          {/* RIGHT: SHYAM lockup (hugs mascot's right side) */}
+          <div className="hero-word-right justify-self-start flex flex-col items-stretch shrink-0">
+            <div className="flex items-center justify-between gap-3">
+              <span
+                className={`text-[9px] leading-none ${
+                  isBlueprint ? "text-[var(--blueprint-line)]/80" : "text-[var(--gold)]"
+                }`}
+                aria-hidden="true"
+              >
+                •
+              </span>
+              <span className={sublabelBase}>Shyam Sundar Kumar Raju</span>
+            </div>
+            <LockupRule isBlueprint={isBlueprint} />
+            <div className="relative">
+              <span
+                className={`block ${wordBase}`}
+                style={{ fontSize: "clamp(190px, min(58svh, 28vw), 520px)" }}
+              >
+                <SplitWord text="SHYAM" />
+              </span>
+              {isBlueprint && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-3 inset-x-0 flex items-center justify-between text-[8px] font-mono-label text-[var(--blueprint-line)]/65"
+                >
+                  <span>|</span>
+                  <span>cap-h match</span>
+                  <span>|</span>
+                </span>
+              )}
+            </div>
+            <LockupRule isBlueprint={isBlueprint} />
+            <div className="flex items-center justify-between gap-3">
+              <span className={sublabelBase}>Full-Stack · AI · 3D Web</span>
+              <span
+                className={`text-[9px] leading-none ${
+                  isBlueprint ? "text-[var(--blueprint-line)]/80" : "text-[var(--gold)]"
+                }`}
+                aria-hidden="true"
+              >
+                ✦
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Measurement line in blueprint variant */}
-      {isBlueprint && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 sm:inset-x-12 top-[12.5svh] flex items-center gap-2 text-[10px] font-mono-label text-[var(--blueprint-line)]/75 z-10"
-        >
-          <span className="h-3 border-l border-[var(--blueprint-line)]/70" />
-          <span className="flex-1 border-t border-dashed border-[var(--blueprint-line)]/60" />
-          <span>100vw · display / anton</span>
-          <span className="flex-1 border-t border-dashed border-[var(--blueprint-line)]/60" />
-          <span className="h-3 border-r border-[var(--blueprint-line)]/70" />
+      {/* MOBILE LOCKUP: RK above head, SHYAM behind legs */}
+      <div className="hero-depth-name pointer-events-none md:hidden absolute inset-0 z-10 flex flex-col items-center justify-between pt-[10svh] pb-[10svh] px-4">
+        <div className="hero-word-left flex flex-col items-center">
+          <span className={`${sublabelBase} mb-1`}>Portfolio</span>
+          <span
+            className={wordBase}
+            style={{ fontSize: "clamp(96px, 32vw, 150px)" }}
+          >
+            <SplitWord text="RK" />
+          </span>
         </div>
-      )}
 
-      {/* Storyboard frames at the sides (blueprint only, desktop/tablet) */}
+        <div className="hero-word-right flex flex-col items-center">
+          <span
+            className={wordBase}
+            style={{ fontSize: "clamp(96px, 32vw, 150px)" }}
+          >
+            <SplitWord text="SHYAM" />
+          </span>
+          <span className={`${sublabelBase} mt-2`}>CSE · 2025–2029</span>
+        </div>
+      </div>
+
+      {/* Storyboard frames at top/bottom corners in blueprint variant (desktop only) */}
       {isBlueprint && (
-        <div aria-hidden="true" className="hidden md:block pointer-events-none">
-          {storyboardFrames.map((frame, i) => {
-            const positions = [
-              "left-8 top-[39svh]",
-              "right-8 top-[33svh]",
-              "right-12 top-[59svh]",
-            ]
-            return (
-              <div
-                key={frame.key}
-                className={`absolute ${positions[i]} z-10 w-28 border border-dashed border-[var(--blueprint-line)]/60 p-2 bg-[var(--blueprint)]/55`}
-              >
-                <div className="h-14 border border-[var(--blueprint-line)]/40 mb-1.5" />
-                <span className="font-mono-label text-[10px] uppercase tracking-wider text-[var(--blueprint-line)]/80">
-                  {frame.label}
-                </span>
-              </div>
-            )
-          })}
+        <div aria-hidden="true" className="hidden xl:block pointer-events-none">
+          {storyboardFrames.slice(0, 2).map((frame, i) => (
+            <div
+              key={frame.key}
+              className={`absolute ${
+                i === 0 ? "left-8 bottom-16" : "right-8 bottom-16"
+              } z-10 px-2.5 py-1 border border-dashed border-[var(--blueprint-line)]/45 bg-[var(--blueprint)]/55 font-mono-label text-[9px] uppercase tracking-wider text-[var(--blueprint-line)]/75`}
+            >
+              {frame.label}
+            </div>
+          ))}
         </div>
       )}
 
       {/* Mascot image container (parallax layer 2) - identical box in both variants */}
-      <div className="hero-depth-mascot absolute inset-x-0 bottom-[6svh] sm:bottom-[4svh] flex justify-center z-20 pointer-events-none">
+      <div className="hero-depth-mascot absolute inset-x-0 bottom-[5svh] sm:bottom-[4svh] flex justify-center z-20 pointer-events-none">
         <div
-          className="relative h-[76svh] sm:h-[85svh] max-w-[100vw] aspect-[1664/2496]"
+          className="relative h-[68svh] sm:h-[78svh] md:h-[84svh] max-w-[100vw] aspect-[1664/2496]"
           onPointerEnter={isBlueprint ? undefined : onPointerEnterMascot}
           onPointerLeave={isBlueprint ? undefined : onPointerLeaveMascot}
           style={{ pointerEvents: isBlueprint ? "none" : "auto" }}
@@ -222,20 +330,12 @@ export function HeroScene({
         </div>
       </header>
 
-      {/* Bottom metadata row (cleanly below the shoes so nothing overlaps them) */}
+      {/* Bottom metadata row (old bottom-left role line removed since lockup holds it) */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-center justify-between px-4 sm:px-8 pb-3 sm:pb-4 gap-3">
-        <p
-          className={`font-mono-label text-[10px] sm:text-xs leading-snug ${
-            isBlueprint
-              ? "border border-dashed border-[var(--blueprint-line)]/50 px-2 py-0.5 text-[var(--blueprint-line)]/90"
-              : "text-[var(--ink)]/80"
-          }`}
-        >
-          {heroSubtitle}
-        </p>
+        <span aria-hidden="true" className="w-24 hidden sm:block" />
 
         <div
-          className={`hidden md:flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] ${
+          className={`flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] ${
             isBlueprint ? "text-[var(--blueprint-line)]/75" : "text-[var(--ink)]/60"
           }`}
         >
@@ -264,6 +364,7 @@ interface HeroProps {
 
 export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroProps) {
   const containerRef = useRef<HTMLElement>(null)
+  const scaleStageRef = useRef<HTMLDivElement>(null)
   const blueprintLayerRef = useRef<HTMLDivElement>(null)
   const overMascotRef = useRef(false)
   const xToRef = useRef<gsap.QuickToFunc | null>(null)
@@ -287,39 +388,104 @@ export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroPr
     yToRef.current = gsap.quickTo(stateRef.current, "y", { duration: 0.24, ease: "power2.out", onUpdate: apply })
     rToRef.current = gsap.quickTo(stateRef.current, "r", { duration: 0.28, ease: "power2.out", onUpdate: apply })
 
-    // Touch auto sweep once after load
     const isTouch = window.matchMedia("(hover: none)").matches
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (isTouch && !reduced) {
-      const tl = gsap.timeline({ delay: 1.8 })
-      tl.to(stateRef.current, { r: 145, duration: 0.4, onUpdate: apply })
-        .to(stateRef.current, { x: window.innerWidth * 0.3, y: window.innerHeight * 0.38, duration: 0.75, ease: "power2.inOut", onUpdate: apply })
-        .to(stateRef.current, { x: window.innerWidth * 0.72, y: window.innerHeight * 0.52, duration: 0.85, ease: "power2.inOut", onUpdate: apply })
-        .to(stateRef.current, { r: 0, duration: 0.45, onUpdate: apply })
-      return () => {
-        tl.kill()
+      const startSweep = () => {
+        const tl = gsap.timeline({ delay: 0.4 })
+        tl.to(stateRef.current, { r: 145, duration: 0.4, onUpdate: apply })
+          .to(stateRef.current, { x: window.innerWidth * 0.3, y: window.innerHeight * 0.38, duration: 0.75, ease: "power2.inOut", onUpdate: apply })
+          .to(stateRef.current, { x: window.innerWidth * 0.72, y: window.innerHeight * 0.52, duration: 0.85, ease: "power2.inOut", onUpdate: apply })
+          .to(stateRef.current, { r: 0, duration: 0.45, onUpdate: apply })
+      }
+      if (window.__rkIntroDone) {
+        startSweep()
+      } else {
+        window.addEventListener("rk-intro-complete", startSweep, { once: true })
+        return () => window.removeEventListener("rk-intro-complete", startSweep)
       }
     }
   }, [])
+
+  // Wait for fonts to load, coordinate zoom-out with curtain exit, then stretch letters up + track in sub-labels
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const stage = scaleStageRef.current
+      if (reduced || !containerRef.current || !stage) return
+
+      const animateLockupIn = async () => {
+        if (document.fonts?.ready) {
+          await document.fonts.ready.catch(() => {})
+        }
+        const tl = gsap.timeline()
+        tl.fromTo(
+          ".hero-letter",
+          { scaleY: 0, opacity: 0 },
+          {
+            scaleY: 1,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.055,
+            ease: "power3.out",
+            transformOrigin: "bottom center",
+            overwrite: "auto",
+          }
+        ).fromTo(
+          ".hero-sublabel",
+          { letterSpacing: "0.48em", opacity: 0 },
+          {
+            letterSpacing: "0.25em",
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.06,
+            ease: "power2.out",
+            overwrite: "auto",
+          },
+          "-=0.22"
+        )
+      }
+
+      if (window.__rkIntroDone) {
+        gsap.set(stage, { scale: 1 })
+        void animateLockupIn()
+      } else {
+        gsap.set(stage, { scale: 1.08 })
+        gsap.set(".hero-letter", { scaleY: 0, opacity: 0, transformOrigin: "bottom center" })
+        gsap.set(".hero-sublabel", { letterSpacing: "0.48em", opacity: 0 })
+
+        const onStartExit = () => {
+          gsap.to(stage, {
+            scale: 1,
+            duration: 0.9,
+            ease: "power3.inOut",
+          })
+        }
+
+        const onComplete = () => {
+          gsap.to(stage, { scale: 1, duration: 0.2, overwrite: "auto" })
+          void animateLockupIn()
+        }
+
+        window.addEventListener("rk-intro-start-exit", onStartExit, { once: true })
+        window.addEventListener("rk-intro-complete", onComplete, { once: true })
+
+        return () => {
+          window.removeEventListener("rk-intro-start-exit", onStartExit)
+          window.removeEventListener("rk-intro-complete", onComplete)
+        }
+      }
+    },
+    { scope: containerRef }
+  )
 
   useGSAP(
     () => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       if (reduced || !containerRef.current) return
 
-      // Letters rise in one by one on load
-      gsap.from(".hero-letter", {
-        yPercent: 115,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.055,
-        ease: "power3.out",
-        delay: 0.15,
-      })
-
       const layer = blueprintLayerRef.current
 
-      // On scroll: camera pushes in slightly & blueprint circle expands toward the next scene
       const mm = gsap.matchMedia()
       mm.add("(min-width: 768px)", () => {
         gsap.to(".hero-depth-mascot", {
@@ -335,7 +501,7 @@ export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroPr
         })
 
         gsap.to(".hero-word-left", {
-          xPercent: -26,
+          xPercent: -24,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
@@ -346,7 +512,7 @@ export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroPr
         })
 
         gsap.to(".hero-word-right", {
-          xPercent: 26,
+          xPercent: 24,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
@@ -393,11 +559,10 @@ export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroPr
     const nx = (e.clientX - rect.left) / rect.width - 0.5
     const ny = (e.clientY - rect.top) / rect.height - 0.5
 
-    // Subtle multi-depth pointer parallax
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.to(".hero-depth-name", {
-        x: nx * -26,
-        y: ny * -14,
+        x: nx * -24,
+        y: ny * -12,
         duration: 0.45,
         ease: "power2.out",
         overwrite: "auto",
@@ -438,37 +603,38 @@ export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroPr
       onPointerLeave={handlePointerLeave}
       className="relative w-full h-[100svh] overflow-hidden"
     >
-      <HeroScene
-        variant="normal"
-        showBlueprint={showBlueprint}
-        onToggleBlueprint={onToggleBlueprint}
-        onOpenCommand={onOpenCommand}
-        onPointerEnterMascot={() => {
-          overMascotRef.current = true
-          if (!showBlueprint) rToRef.current?.(255)
-        }}
-        onPointerLeaveMascot={() => {
-          overMascotRef.current = false
-          if (!showBlueprint) rToRef.current?.(185)
-        }}
-      />
-
-      {/* Stacked Blueprint Layer */}
-      <div
-        ref={blueprintLayerRef}
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-25 ${
-          showBlueprint ? "hero-mask-full" : "hero-mask"
-        }`}
-      >
+      <div ref={scaleStageRef} className="relative w-full h-full will-change-transform origin-center">
         <HeroScene
-          variant="blueprint"
+          variant="normal"
           showBlueprint={showBlueprint}
-          onToggleBlueprint={() => {}}
+          onToggleBlueprint={onToggleBlueprint}
+          onOpenCommand={onOpenCommand}
+          onPointerEnterMascot={() => {
+            overMascotRef.current = true
+            if (!showBlueprint) rToRef.current?.(255)
+          }}
+          onPointerLeaveMascot={() => {
+            overMascotRef.current = false
+            if (!showBlueprint) rToRef.current?.(185)
+          }}
         />
+
+        {/* Stacked Blueprint Layer */}
+        <div
+          ref={blueprintLayerRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-25 ${
+            showBlueprint ? "hero-mask-full" : "hero-mask"
+          }`}
+        >
+          <HeroScene
+            variant="blueprint"
+            showBlueprint={showBlueprint}
+            onToggleBlueprint={() => {}}
+          />
+        </div>
       </div>
 
-      {/* Interactive close button when full blueprint overlay is toggled */}
       {showBlueprint && (
         <button
           type="button"

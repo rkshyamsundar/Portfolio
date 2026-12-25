@@ -1,54 +1,126 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 
-const SESSION_KEY = "rk-shyam-loader-seen"
+declare global {
+  interface Window {
+    __rkIntroDone?: boolean
+  }
+}
+
+const HERO_IMAGES = ["./posters/hero-main.webp", "./posters/hero-blueprint.webp"]
+
+function preloadHeroImages(): Promise<void> {
+  const loads = HERO_IMAGES.map(
+    (src) =>
+      new Promise<void>((resolve) => {
+        const img = new Image()
+        img.onload = () => resolve()
+        img.onerror = () => resolve()
+        img.src = src
+        if (img.complete) resolve()
+      })
+  )
+  return Promise.all(loads).then(() => undefined)
+}
 
 export function Loader() {
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === "undefined") return false
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
-    return sessionStorage.getItem(SESSION_KEY) !== "1"
-  })
-  const [drawing, setDrawing] = useState(false)
-  const [fading, setFading] = useState(false)
-
   useEffect(() => {
-    if (!visible) return
+    const curtain = document.getElementById("rk-intro-curtain")
+    const skipBtn = document.getElementById("rk-intro-skip")
 
-    sessionStorage.setItem(SESSION_KEY, "1")
+    const unlockScroll = () => {
+      document.documentElement.style.overflow = ""
+      document.body.style.overflow = ""
+    }
 
-    const drawTimer = window.setTimeout(() => setDrawing(true), 50)
-    const fadeTimer = window.setTimeout(() => setFading(true), 1200)
-    const hideTimer = window.setTimeout(() => setVisible(false), 1750)
+    if (!curtain || curtain.classList.contains("is-hidden") || window.__rkIntroDone) {
+      unlockScroll()
+      window.__rkIntroDone = true
+      window.dispatchEvent(new CustomEvent("rk-intro-complete"))
+      return
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let exited = false
+    let cleanupTimer = 0
+    let hardCapTimer = 0
+
+    const finish = (instant = false) => {
+      if (exited) return
+      exited = true
+      window.clearTimeout(hardCapTimer)
+      window.removeEventListener("keydown", onKeyDown)
+      curtain.removeEventListener("click", onCurtainClick)
+      skipBtn?.removeEventListener("click", onSkipClick)
+
+      // Notify Hero to scale from 1.08 -> 1 as curtain uncovers it
+      window.dispatchEvent(new CustomEvent("rk-intro-start-exit", { detail: { instant } }))
+
+      if (reduced || instant) {
+        curtain.classList.add("is-fading")
+        cleanupTimer = window.setTimeout(() => {
+          curtain.classList.add("is-hidden")
+          unlockScroll()
+          window.__rkIntroDone = true
+          window.dispatchEvent(new CustomEvent("rk-intro-complete"))
+        }, instant ? 220 : 440)
+      } else {
+        curtain.classList.add("is-exiting")
+        cleanupTimer = window.setTimeout(() => {
+          curtain.classList.add("is-hidden")
+          unlockScroll()
+          window.__rkIntroDone = true
+          window.dispatchEvent(new CustomEvent("rk-intro-complete"))
+        }, 860)
+      }
+    }
+
+    const onKeyDown = () => finish(true)
+    const onCurtainClick = () => finish(true)
+    const onSkipClick = (e: Event) => {
+      e.stopPropagation()
+      finish(true)
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    curtain.addEventListener("click", onCurtainClick)
+    skipBtn?.addEventListener("click", onSkipClick)
+
+    // Hard safety cap: never wait longer than 4 seconds
+    hardCapTimer = window.setTimeout(() => finish(false), 4000)
+
+    if (reduced) {
+      // Reduced motion: show finished name briefly, then fade
+      const t = window.setTimeout(() => finish(false), 650)
+      return () => {
+        window.clearTimeout(t)
+        window.clearTimeout(hardCapTimer)
+        window.clearTimeout(cleanupTimer)
+        window.removeEventListener("keydown", onKeyDown)
+        curtain.removeEventListener("click", onCurtainClick)
+        skipBtn?.removeEventListener("click", onSkipClick)
+        unlockScroll()
+      }
+    }
+
+    // Normal motion: lift curtain when BOTH (~2s write + short pause) AND hero images are ready
+    const minWritePromise = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 2250)
+    })
+
+    Promise.all([minWritePromise, preloadHeroImages()]).then(() => {
+      finish(false)
+    })
 
     return () => {
-      window.clearTimeout(drawTimer)
-      window.clearTimeout(fadeTimer)
-      window.clearTimeout(hideTimer)
+      window.clearTimeout(hardCapTimer)
+      window.clearTimeout(cleanupTimer)
+      window.removeEventListener("keydown", onKeyDown)
+      curtain.removeEventListener("click", onCurtainClick)
+      skipBtn?.removeEventListener("click", onSkipClick)
+      unlockScroll()
     }
-  }, [visible])
+  }, [])
 
-  if (!visible) return null
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center blueprint-grid transition-opacity duration-500 ${
-        fading ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
-    >
-      <div className="relative h-[62svh] aspect-[1664/2496] overflow-hidden">
-        <img
-          src="./posters/hero-blueprint.webp"
-          alt=""
-          className="w-full h-full object-contain transition-[clip-path] duration-1000 ease-out"
-          style={{
-            clipPath: drawing ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)",
-          }}
-        />
-      </div>
-      <span className="mt-4 font-mono-label text-xs tracking-[0.22em] uppercase text-[var(--blueprint-line)]/80">
-        Loading blueprint...
-      </span>
-    </div>
-  )
+  // The DOM overlay itself lives in index.html so there is zero white flash before JS loads
+  return null
 }

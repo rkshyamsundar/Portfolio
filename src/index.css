@@ -39,6 +39,27 @@
   font-family: 'Anton', Impact, sans-serif;
 }
 
+.font-editorial {
+  font-family: 'Six Caps', 'Antonio', 'Anton', Impact, sans-serif;
+}
+
+.font-sublabel {
+  font-family: 'Montserrat', 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+
+.print-shadow-gold {
+  text-shadow: 0.018em 0.018em 0 rgba(184, 137, 59, 0.58);
+}
+
+.blueprint-outline-editorial {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--blueprint-line);
+  text-shadow: none;
+}
+
 .font-mono-label {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
