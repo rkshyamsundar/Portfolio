@@ -7,6 +7,8 @@
   --gold: #B8893B;
   --blueprint: #123A78;
   --blueprint-line: #DCE8FF;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -21,7 +23,15 @@
     margin: 0;
     background-color: var(--paper);
     color: var(--ink);
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  @media (pointer: fine) {
+    .has-custom-cursor,
+    .has-custom-cursor a,
+    .has-custom-cursor button {
+      cursor: none;
+    }
   }
 }
 
@@ -37,14 +47,25 @@
   font-family: 'Caveat', cursive;
 }
 
+/* Tactile paper grain surface */
+.paper-surface {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(23, 23, 23, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(184, 137, 59, 0.025) 1px, transparent 0);
+  background-size: 26px 26px, 41px 41px;
+  background-position: 0 0, 13px 13px;
+}
+
+/* Engineering blueprint grid surface */
 .blueprint-grid {
   background-color: var(--blueprint);
   background-image:
-    linear-gradient(to right, rgba(220, 232, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(220, 232, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(to right, rgba(220, 232, 255, 0.24) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(220, 232, 255, 0.24) 1px, transparent 1px);
-  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    linear-gradient(to right, rgba(220, 232, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 232, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(220, 232, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 232, 255, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
 }
 
 .blueprint-outline-text {
@@ -75,6 +96,34 @@
 .backface-hidden {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+/* Woven lanyard diagonal texture */
+.lanyard-weave {
+  background-color: #151515;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(245, 233, 200, 0.12) 0px,
+      rgba(245, 233, 200, 0.12) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(184, 137, 59, 0.14) 0px,
+      rgba(184, 137, 59, 0.14) 3px,
+      transparent 3px,
+      transparent 8px
+    );
+}
+
+/* Subtle interactive press feedback */
+.press-feedback {
+  transition: transform 140ms var(--ease-out-strong), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.press-feedback:active {
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

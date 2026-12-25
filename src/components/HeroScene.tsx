@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react"
+import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
 import {
@@ -9,6 +9,7 @@ import {
   heroViewBlueprintLabel,
   storyboardFrames,
 } from "../content"
+import { sound } from "../lib/sound"
 
 export interface HeroSceneProps {
   variant: "normal" | "blueprint"
@@ -16,6 +17,22 @@ export interface HeroSceneProps {
   onToggleBlueprint: () => void
   onPointerEnterMascot?: () => void
   onPointerLeaveMascot?: () => void
+  onOpenCommand?: () => void
+}
+
+function SplitWord({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span className={`inline-flex overflow-hidden ${className}`}>
+      {text.split("").map((char, idx) => (
+        <span
+          key={`${text}-${idx}`}
+          className="hero-letter inline-block will-change-transform"
+        >
+          {char === " " ? "\u00A0" : char}
+        </span>
+      ))}
+    </span>
+  )
 }
 
 export function HeroScene({
@@ -24,6 +41,7 @@ export function HeroScene({
   onToggleBlueprint,
   onPointerEnterMascot,
   onPointerLeaveMascot,
+  onOpenCommand,
 }: HeroSceneProps) {
   const isBlueprint = variant === "blueprint"
 
@@ -32,19 +50,17 @@ export function HeroScene({
       className={`relative w-full h-[100svh] overflow-hidden select-none ${
         isBlueprint
           ? "blueprint-grid text-[var(--blueprint-line)]"
-          : "bg-[var(--paper)] text-[var(--ink)]"
+          : "paper-surface text-[var(--ink)]"
       }`}
     >
-      {/* Giant RK SHYAM wordmark behind the mascot */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-[14svh] sm:top-[16svh] flex flex-col sm:flex-row items-center justify-center leading-[0.84] tracking-[-0.02em] z-10 px-2"
-      >
+      {/* Giant RK SHYAM wordmark behind the mascot (parallax layer 1) */}
+      <div className="hero-depth-name pointer-events-none absolute inset-x-0 top-[14svh] sm:top-[15svh] flex flex-col sm:flex-row items-center justify-center leading-[0.84] tracking-[-0.02em] z-10 px-2">
         <span
           className={`hero-word-left font-display uppercase text-[28vw] sm:text-[18vw] lg:text-[17vw] ${
             isBlueprint ? "blueprint-outline-text" : "text-[var(--ink)]"
           }`}
         >
-          RK
+          <SplitWord text="RK" />
         </span>
         <span className="hidden sm:inline-block w-[4vw]" aria-hidden="true" />
         <span
@@ -52,7 +68,7 @@ export function HeroScene({
             isBlueprint ? "blueprint-outline-text" : "text-[var(--ink)]"
           }`}
         >
-          SHYAM
+          <SplitWord text="SHYAM" />
         </span>
       </div>
 
@@ -60,11 +76,11 @@ export function HeroScene({
       {isBlueprint && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 sm:inset-x-12 top-[13svh] flex items-center gap-2 text-[10px] font-mono-label text-[var(--blueprint-line)]/70 z-10"
+          className="pointer-events-none absolute inset-x-6 sm:inset-x-12 top-[12.5svh] flex items-center gap-2 text-[10px] font-mono-label text-[var(--blueprint-line)]/75 z-10"
         >
           <span className="h-3 border-l border-[var(--blueprint-line)]/70" />
           <span className="flex-1 border-t border-dashed border-[var(--blueprint-line)]/60" />
-          <span>100vw · display/anton</span>
+          <span>100vw · display / anton</span>
           <span className="flex-1 border-t border-dashed border-[var(--blueprint-line)]/60" />
           <span className="h-3 border-r border-[var(--blueprint-line)]/70" />
         </div>
@@ -75,14 +91,14 @@ export function HeroScene({
         <div aria-hidden="true" className="hidden md:block pointer-events-none">
           {storyboardFrames.map((frame, i) => {
             const positions = [
-              "left-8 top-[38svh]",
-              "right-8 top-[34svh]",
-              "right-12 top-[60svh]",
+              "left-8 top-[39svh]",
+              "right-8 top-[33svh]",
+              "right-12 top-[59svh]",
             ]
             return (
               <div
                 key={frame.key}
-                className={`absolute ${positions[i]} z-10 w-28 border border-dashed border-[var(--blueprint-line)]/60 p-2 bg-[var(--blueprint)]/50`}
+                className={`absolute ${positions[i]} z-10 w-28 border border-dashed border-[var(--blueprint-line)]/60 p-2 bg-[var(--blueprint)]/55`}
               >
                 <div className="h-14 border border-[var(--blueprint-line)]/40 mb-1.5" />
                 <span className="font-mono-label text-[10px] uppercase tracking-wider text-[var(--blueprint-line)]/80">
@@ -94,19 +110,23 @@ export function HeroScene({
         </div>
       )}
 
-      {/* Mascot image container - identical box in both variants */}
-      <div className="absolute inset-x-0 bottom-0 flex justify-center z-20 pointer-events-none">
+      {/* Mascot image container (parallax layer 2) - identical box in both variants */}
+      <div className="hero-depth-mascot absolute inset-x-0 bottom-[6svh] sm:bottom-[4svh] flex justify-center z-20 pointer-events-none">
         <div
-          className="relative h-[84svh] sm:h-[92svh] max-w-[100vw] aspect-[1664/2496]"
+          className="relative h-[76svh] sm:h-[85svh] max-w-[100vw] aspect-[1664/2496]"
           onPointerEnter={isBlueprint ? undefined : onPointerEnterMascot}
           onPointerLeave={isBlueprint ? undefined : onPointerLeaveMascot}
           style={{ pointerEvents: isBlueprint ? "none" : "auto" }}
         >
-          {/* Soft floor shadow in normal variant */}
+          {/* Soft feathered elliptical contact shadow - no rectangular box edge */}
           {!isBlueprint && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-[58%] h-6 rounded-full bg-black/20 blur-xl"
+              className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 w-[56%] h-8"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(23,23,23,0.18) 0%, rgba(23,23,23,0.06) 45%, rgba(23,23,23,0) 75%)",
+              }}
             />
           )}
 
@@ -154,6 +174,7 @@ export function HeroScene({
             <a
               key={item.key}
               href={`#${item.key}`}
+              onClick={() => !isBlueprint && sound.click()}
               className={`font-mono-label text-xs uppercase tracking-wider transition-colors ${
                 isBlueprint
                   ? "border border-dashed border-[var(--blueprint-line)]/50 px-2 py-1 text-[var(--blueprint-line)]/90"
@@ -165,29 +186,48 @@ export function HeroScene({
           ))}
         </nav>
 
-        <button
-          type="button"
-          onClick={isBlueprint ? undefined : onToggleBlueprint}
-          aria-pressed={isBlueprint ? undefined : showBlueprint}
-          tabIndex={isBlueprint ? -1 : 0}
-          className={`font-mono-label text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-full transition-colors cursor-pointer ${
-            isBlueprint
-              ? "border border-[var(--blueprint-line)] text-[var(--blueprint-line)]"
-              : showBlueprint
-              ? "bg-[var(--blueprint)] text-[var(--blueprint-line)] border border-[var(--blueprint)]"
-              : "border border-[var(--ink)]/25 bg-[var(--paper)]/80 text-[var(--ink)] hover:border-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
-          }`}
-        >
-          {showBlueprint && !isBlueprint ? "Close blueprint" : heroViewBlueprintLabel}
-        </button>
+        <div className="flex items-center gap-2">
+          {!isBlueprint && onOpenCommand && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.click()
+                onOpenCommand()
+              }}
+              className="hidden md:inline-flex font-mono-label text-[11px] uppercase tracking-wider px-3 py-1.5 rounded-full border border-[var(--ink)]/20 bg-[var(--paper)]/80 text-[var(--ink)]/80 hover:border-[var(--ink)] press-feedback cursor-pointer"
+            >
+              ⌘K
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (isBlueprint) return
+              sound.click()
+              onToggleBlueprint()
+            }}
+            aria-pressed={isBlueprint ? undefined : showBlueprint}
+            tabIndex={isBlueprint ? -1 : 0}
+            data-cursor="REVEAL"
+            className={`press-feedback font-mono-label text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-full cursor-pointer ${
+              isBlueprint
+                ? "border border-[var(--blueprint-line)] text-[var(--blueprint-line)]"
+                : showBlueprint
+                ? "bg-[var(--blueprint)] text-[var(--blueprint-line)] border border-[var(--blueprint)]"
+                : "border border-[var(--ink)]/25 bg-[var(--paper)]/80 text-[var(--ink)] hover:border-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+            }`}
+          >
+            {showBlueprint && !isBlueprint ? "Close blueprint" : heroViewBlueprintLabel}
+          </button>
+        </div>
       </header>
 
-      {/* Bottom metadata row */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-4 sm:px-8 pb-4 sm:pb-6 gap-4">
+      {/* Bottom metadata row (cleanly below the shoes so nothing overlaps them) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-center justify-between px-4 sm:px-8 pb-3 sm:pb-4 gap-3">
         <p
-          className={`font-mono-label text-[11px] sm:text-xs max-w-[190px] sm:max-w-none leading-snug ${
+          className={`font-mono-label text-[10px] sm:text-xs leading-snug ${
             isBlueprint
-              ? "border border-dashed border-[var(--blueprint-line)]/50 px-2 py-1 text-[var(--blueprint-line)]/90"
+              ? "border border-dashed border-[var(--blueprint-line)]/50 px-2 py-0.5 text-[var(--blueprint-line)]/90"
               : "text-[var(--ink)]/80"
           }`}
         >
@@ -195,18 +235,17 @@ export function HeroScene({
         </p>
 
         <div
-          className={`hidden sm:flex flex-col items-center gap-1 font-mono-label text-[10px] uppercase tracking-[0.2em] mb-1 ${
-            isBlueprint ? "text-[var(--blueprint-line)]/70" : "text-[var(--ink)]/55"
+          className={`hidden md:flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] ${
+            isBlueprint ? "text-[var(--blueprint-line)]/75" : "text-[var(--ink)]/60"
           }`}
         >
-          <span>Scroll</span>
-          <span className="inline-block w-px h-5 bg-current animate-pulse" />
+          <span>Scroll ↓</span>
         </div>
 
         <p
-          className={`font-mono-label text-[11px] sm:text-xs text-right leading-snug ${
+          className={`font-mono-label text-[10px] sm:text-xs text-right leading-snug ${
             isBlueprint
-              ? "border border-dashed border-[var(--blueprint-line)]/50 px-2 py-1 text-[var(--blueprint-line)]/90"
+              ? "border border-dashed border-[var(--blueprint-line)]/50 px-2 py-0.5 text-[var(--blueprint-line)]/90"
               : "text-[var(--ink)]/80"
           }`}
         >
@@ -217,40 +256,46 @@ export function HeroScene({
   )
 }
 
-export function Hero() {
+interface HeroProps {
+  showBlueprint: boolean
+  onToggleBlueprint: () => void
+  onOpenCommand: () => void
+}
+
+export function Hero({ showBlueprint, onToggleBlueprint, onOpenCommand }: HeroProps) {
   const containerRef = useRef<HTMLElement>(null)
   const blueprintLayerRef = useRef<HTMLDivElement>(null)
-  const [showBlueprint, setShowBlueprint] = useState(false)
   const overMascotRef = useRef(false)
   const xToRef = useRef<gsap.QuickToFunc | null>(null)
   const yToRef = useRef<gsap.QuickToFunc | null>(null)
   const rToRef = useRef<gsap.QuickToFunc | null>(null)
+  const stateRef = useRef({ x: 0, y: 0, r: 0 })
 
   useEffect(() => {
     const layer = blueprintLayerRef.current
     if (!layer) return
-    const state = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.45, r: 0 }
+    stateRef.current = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.45, r: 0 }
 
     const apply = () => {
-      layer.style.setProperty("--x", `${state.x}px`)
-      layer.style.setProperty("--y", `${state.y}px`)
-      layer.style.setProperty("--r", `${state.r}px`)
+      layer.style.setProperty("--x", `${stateRef.current.x}px`)
+      layer.style.setProperty("--y", `${stateRef.current.y}px`)
+      layer.style.setProperty("--r", `${stateRef.current.r}px`)
     }
     apply()
 
-    xToRef.current = gsap.quickTo(state, "x", { duration: 0.25, ease: "power2.out", onUpdate: apply })
-    yToRef.current = gsap.quickTo(state, "y", { duration: 0.25, ease: "power2.out", onUpdate: apply })
-    rToRef.current = gsap.quickTo(state, "r", { duration: 0.3, ease: "power2.out", onUpdate: apply })
+    xToRef.current = gsap.quickTo(stateRef.current, "x", { duration: 0.24, ease: "power2.out", onUpdate: apply })
+    yToRef.current = gsap.quickTo(stateRef.current, "y", { duration: 0.24, ease: "power2.out", onUpdate: apply })
+    rToRef.current = gsap.quickTo(stateRef.current, "r", { duration: 0.28, ease: "power2.out", onUpdate: apply })
 
-    // One gentle automatic sweep on touch devices when reduced motion is off
+    // Touch auto sweep once after load
     const isTouch = window.matchMedia("(hover: none)").matches
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (isTouch && !reduced) {
       const tl = gsap.timeline({ delay: 1.8 })
-      tl.to(state, { r: 140, duration: 0.4, onUpdate: apply })
-        .to(state, { x: window.innerWidth * 0.3, y: window.innerHeight * 0.35, duration: 0.8, ease: "power2.inOut", onUpdate: apply })
-        .to(state, { x: window.innerWidth * 0.7, y: window.innerHeight * 0.55, duration: 0.9, ease: "power2.inOut", onUpdate: apply })
-        .to(state, { r: 0, duration: 0.5, onUpdate: apply })
+      tl.to(stateRef.current, { r: 145, duration: 0.4, onUpdate: apply })
+        .to(stateRef.current, { x: window.innerWidth * 0.3, y: window.innerHeight * 0.38, duration: 0.75, ease: "power2.inOut", onUpdate: apply })
+        .to(stateRef.current, { x: window.innerWidth * 0.72, y: window.innerHeight * 0.52, duration: 0.85, ease: "power2.inOut", onUpdate: apply })
+        .to(stateRef.current, { r: 0, duration: 0.45, onUpdate: apply })
       return () => {
         tl.kill()
       }
@@ -262,40 +307,124 @@ export function Hero() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       if (reduced || !containerRef.current) return
 
-      gsap.to(".hero-word-left", {
-        xPercent: -24,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
+      // Letters rise in one by one on load
+      gsap.from(".hero-letter", {
+        yPercent: 115,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.055,
+        ease: "power3.out",
+        delay: 0.15,
       })
 
-      gsap.to(".hero-word-right", {
-        xPercent: 24,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
+      const layer = blueprintLayerRef.current
+
+      // On scroll: camera pushes in slightly & blueprint circle expands toward the next scene
+      const mm = gsap.matchMedia()
+      mm.add("(min-width: 768px)", () => {
+        gsap.to(".hero-depth-mascot", {
+          scale: 1.06,
+          yPercent: -4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        })
+
+        gsap.to(".hero-word-left", {
+          xPercent: -26,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        })
+
+        gsap.to(".hero-word-right", {
+          xPercent: 26,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        })
+
+        if (layer) {
+          gsap.to(
+            { progress: 0 },
+            {
+              progress: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: containerRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: true,
+                onUpdate: (self) => {
+                  if (showBlueprint) return
+                  if (self.progress > 0.25) {
+                    const maxR = Math.hypot(window.innerWidth, window.innerHeight)
+                    const p = (self.progress - 0.25) / 0.75
+                    layer.style.setProperty("--x", "50%")
+                    layer.style.setProperty("--y", "50%")
+                    layer.style.setProperty("--r", `${p * maxR}px`)
+                  }
+                },
+              },
+            }
+          )
+        }
       })
+
+      return () => mm.revert()
     },
-    { scope: containerRef }
+    { scope: containerRef, dependencies: [showBlueprint] }
   )
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (showBlueprint) return
     const rect = e.currentTarget.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+
+    // Subtle multi-depth pointer parallax
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.to(".hero-depth-name", {
+        x: nx * -26,
+        y: ny * -14,
+        duration: 0.45,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+      gsap.to(".hero-depth-mascot", {
+        x: nx * 14,
+        y: ny * 8,
+        duration: 0.45,
+        ease: "power2.out",
+        overwrite: "auto",
+      })
+    }
+
+    if (showBlueprint) return
     xToRef.current?.(e.clientX - rect.left)
     yToRef.current?.(e.clientY - rect.top)
-    rToRef.current?.(overMascotRef.current ? 250 : 180)
+    rToRef.current?.(overMascotRef.current ? 255 : 185)
   }
 
   const handlePointerLeave = () => {
+    gsap.to(".hero-depth-name, .hero-depth-mascot", {
+      x: 0,
+      y: 0,
+      duration: 0.6,
+      ease: "power2.out",
+      overwrite: "auto",
+    })
     if (showBlueprint) return
     rToRef.current?.(0)
   }
@@ -304,21 +433,23 @@ export function Hero() {
     <section
       id="top"
       ref={containerRef}
+      data-cursor="REVEAL"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full h-[100svh] overflow-hidden cursor-crosshair"
+      className="relative w-full h-[100svh] overflow-hidden"
     >
       <HeroScene
         variant="normal"
         showBlueprint={showBlueprint}
-        onToggleBlueprint={() => setShowBlueprint((v) => !v)}
+        onToggleBlueprint={onToggleBlueprint}
+        onOpenCommand={onOpenCommand}
         onPointerEnterMascot={() => {
           overMascotRef.current = true
-          if (!showBlueprint) rToRef.current?.(250)
+          if (!showBlueprint) rToRef.current?.(255)
         }}
         onPointerLeaveMascot={() => {
           overMascotRef.current = false
-          if (!showBlueprint) rToRef.current?.(180)
+          if (!showBlueprint) rToRef.current?.(185)
         }}
       />
 
@@ -337,13 +468,16 @@ export function Hero() {
         />
       </div>
 
-      {/* Interactive toggle button on top so clicking it works even when blueprint layer is shown */}
+      {/* Interactive close button when full blueprint overlay is toggled */}
       {showBlueprint && (
         <button
           type="button"
-          onClick={() => setShowBlueprint(false)}
+          onClick={() => {
+            sound.click()
+            onToggleBlueprint()
+          }}
           aria-pressed={true}
-          className="fixed top-4 right-4 sm:top-5 sm:right-8 z-40 font-mono-label text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-[var(--blueprint-line)] text-[var(--blueprint)] font-medium shadow cursor-pointer"
+          className="fixed top-4 right-4 sm:top-5 sm:right-8 z-40 press-feedback font-mono-label text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-[var(--blueprint-line)] text-[var(--blueprint)] font-medium shadow cursor-pointer"
         >
           Close blueprint
         </button>

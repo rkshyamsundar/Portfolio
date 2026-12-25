@@ -1,27 +1,45 @@
+import fs from "node:fs"
+import path from "node:path"
 import sharp from "sharp"
 
 const sourceDir = "./assets/source"
 const outputDir = "./public/posters"
 
-async function main() {
-  // Process hero-main.png
-  await sharp(`${sourceDir}/hero-main.png`)
-    .webp({ quality: 90, alpha: 100 })
-    .toFile(`${outputDir}/hero-main.webp`)
-  console.log("Created hero-main.webp")
+fs.mkdirSync(outputDir, { recursive: true })
 
-  // Process hero-blueprint.png
-  await sharp(`${sourceDir}/hero-blueprint.png`)
-    .webp({ quality: 90, alpha: 100 })
-    .toFile(`${outputDir}/hero-blueprint.webp`)
-  console.log("Created hero-blueprint.webp")
+const files = [
+  "hero-main",
+  "hero-blueprint",
+  "pose-card",
+  "pose-walk",
+  "pose-point",
+  "pose-laptop",
+  "pose-wave",
+]
+
+async function main() {
+  for (const name of files) {
+    const src = path.join(sourceDir, `${name}.png`)
+    const out = path.join(outputDir, `${name}.webp`)
+    if (!fs.existsSync(src)) {
+      console.log(`Skipped missing ${src}`)
+      continue
+    }
+    await sharp(src)
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toFile(out)
+    console.log(`Created ${name}.webp`)
+  }
 
   // Crop id-portrait from hero-main: left 440, top 90, width 760, height 900
-  await sharp(`${sourceDir}/hero-main.png`)
-    .extract({ left: 440, top: 90, width: 760, height: 900 })
-    .webp({ quality: 90, alpha: 100 })
-    .toFile(`${outputDir}/id-portrait.webp`)
-  console.log("Created id-portrait.webp")
+  const heroSrc = path.join(sourceDir, "hero-main.png")
+  if (fs.existsSync(heroSrc)) {
+    await sharp(heroSrc)
+      .extract({ left: 440, top: 90, width: 760, height: 900 })
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toFile(path.join(outputDir, "id-portrait.webp"))
+    console.log("Created id-portrait.webp")
+  }
 }
 
 main().catch((err) => {
