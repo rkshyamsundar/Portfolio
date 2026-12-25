@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #F1F0EC;
+  --ink: #171717;
+  --cream: #F5E9C8;
+  --gold: #B8893B;
+  --blueprint: #123A78;
+  --blueprint-line: #DCE8FF;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: 'Anton', Impact, sans-serif;
+}
+
+.font-mono-label {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.font-callout {
+  font-family: 'Caveat', cursive;
+}
+
+.blueprint-grid {
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(to right, rgba(220, 232, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 232, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(220, 232, 255, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 232, 255, 0.24) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+
+.blueprint-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--blueprint-line);
+}
+
+.hero-mask {
+  -webkit-mask-image: radial-gradient(
+    circle var(--r, 0px) at var(--x, 50%) var(--y, 50%),
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--r, 0px) at var(--x, 50%) var(--y, 50%),
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+}
+
+.hero-mask-full {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bounce,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
